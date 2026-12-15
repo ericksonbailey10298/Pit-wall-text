@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Text ready</title>
+<style>
+:root{color-scheme:dark;--bg:#08111F;--card:#142A4E;--hi:#1B3762;--line:rgba(205,212,220,.13);--ink:#F7F9FB;--sub:#9AA7B8;--sil:#CDD4DC;--ice:#9DD0F5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:32px 20px}
+main{width:100%;max-width:440px}
+h1{margin:0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-.03em}
+.sub{color:var(--sub);margin:8px 0 28px}
+.to{border-top:1px solid var(--line);padding-top:16px;color:var(--sil);font-size:15px}
+.to b{display:block;color:var(--sub);font-size:13px;font-weight:500;margin-bottom:4px}
+.bubble{background:var(--hi);border-radius:20px 20px 20px 6px;padding:14px 18px;margin:16px 0 28px;white-space:pre-wrap;overflow-wrap:anywhere}
+.go{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--ice);color:var(--bg);font-weight:600;font-size:17px;text-decoration:none}
+.go:active{opacity:.85}
+.note{color:var(--sub);font-size:13px;margin-top:16px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="ready" hidden>
+    <h1>Text ready</h1>
+    <p class="sub">Messages opens with everything filled in. You hit send.</p>
+    <p class="to"><b>To</b><span id="to"></span></p>
+    <p class="bubble" id="body"></p>
+    <a class="go" id="go" href="#">Open in Messages</a>
+    <p class="note">Nothing is sent until you press send in Messages. This page keeps nothing.</p>
+  </section>
+  <section id="empty">
+    <h1>No text here</h1>
+    <p class="sub">Open a text from Pit Wall to see it here.</p>
+  </section>
+</main>
+<script>
+{
+  const p = new URLSearchParams(location.hash.slice(1));
+  const names = (p.get("names") || "").split(",");
+  const e164 = d => d.length === 10 ? "+1" + d : "+" + d;
+  const nums = (p.get("to") || "").split(",").map(n => n.replace(/\D/g, "")).filter(d => d.length >= 7 && d.length <= 15).map(e164);
+  const body = (p.get("body") || "").slice(0, 2000);
+  const pretty = n => { const d = n.replace(/^\+1(?=\d{10}$)/, "").replace(/\D/g, ""); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n; };
+  if (nums.length) {
+    const enc = encodeURIComponent(body);
+    const href = nums.length > 1 ? `sms:/open?addresses=${nums.join(",")}&body=${enc}` : `sms:${nums[0]}&body=${enc}`;
+    document.getElementById("to").textContent = nums.map((n, i) => (names[i] ? names[i].trim().slice(0, 40) + " " : "") + pretty(n)).join(", ");
+    document.getElementById("body").textContent = body;
+    document.getElementById("go").href = href;
+    document.getElementById("ready").hidden = false;
+    document.getElementById("empty").hidden = true;
+    try {
+      if (!sessionStorage.getItem("opened:" + location.hash)) {
+        sessionStorage.setItem("opened:" + location.hash, "1");
+        location.href = href;
+      }
+    } catch (e) {}
+  }
+}
+</script>
+</body>
