@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fNqumwCHQWQ2ojdQOVjvhOQZIRWQ1jXlyB8wmbas1Io='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Text ready</title>
@@ -30,16 +31,17 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-.03e
     <p class="to"><b>To</b><span id="to"></span></p>
     <p class="bubble" id="body"></p>
     <a class="go" id="go" href="#">Open in Messages</a>
-    <p class="note">Nothing is sent until you press send in Messages. This page keeps nothing.</p>
+    <p class="note">Nothing is sent until you press send in Messages. This page keeps nothing and can't contact any website.</p>
   </section>
   <section id="empty">
     <h1>No text here</h1>
     <p class="sub">Open a text from Pit Wall to see it here.</p>
   </section>
 </main>
-<script>
-{
+<script>{
   const p = new URLSearchParams(location.hash.slice(1));
+  // Wipe the numbers and text from the address bar and from this page's history entry.
+  if (location.hash) history.replaceState(null, "", location.pathname);
   const names = (p.get("names") || "").split(",");
   const e164 = d => d.length === 10 ? "+1" + d : "+" + d;
   const nums = (p.get("to") || "").split(",").map(n => n.replace(/\D/g, "")).filter(d => d.length >= 7 && d.length <= 15).map(e164);
@@ -53,12 +55,7 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-.03e
     document.getElementById("go").href = href;
     document.getElementById("ready").hidden = false;
     document.getElementById("empty").hidden = true;
-    try {
-      if (!sessionStorage.getItem("opened:" + location.hash)) {
-        sessionStorage.setItem("opened:" + location.hash, "1");
-        location.href = href;
-      }
-    } catch (e) {}
+    location.href = href;
   }
 }
 </script>
